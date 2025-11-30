@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form with Validation</title>
+    <style>
+        /* --- CSS STYLING --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 550px; /* Slightly wider for better spacing */
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            position: relative; /* For positioning error messages */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        
+        /* Read-only field styling */
+        input[readonly] {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+            color: #495057;
+            font-weight: bold;
+        }
+
+        /* Error Styling */
+        input.error {
+            border-color: #dc3545; /* Red border */
+            background-color: #fff8f8;
+        }
+
+        .error-text {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none; /* Hidden by default */
+        }
+
+        .gender-options {
+            display: flex;
+            gap: 15px;
+        }
+
+        .gender-options label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        /* Visibility Logic */
+        .hidden {
+            display: none;
+        }
+
+        #academic-details {
+            animation: fadeIn 0.4s ease-in-out;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            margin-top: 15px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Student Registration</h2>
+        <form id="regForm" onsubmit="handleFormSubmit(event)">
+            
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="example@mail.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contact">Contact Number</label>
+                <input type="tel" id="contact" name="contact" placeholder="0300-1234567" required>
+            </div>
+
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" placeholder="Enter your age" required>
+            </div>
+
+            <div class="form-group">
+                <label>Gender</label>
+                <div class="gender-options">
+                    <label><input type="radio" name="gender" value="Male" required> Male</label>
+                    <label><input type="radio" name="gender" value="Female"> Female</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="qualification">Qualification</label>
+                <select id="qualification" name="qualification" onchange="toggleAcademicFields()" required>
+                    <option value="" disabled selected>Select Qualification</option>
+                    <option value="Matric">Matric</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Bachelor">Bachelor</option>
+                    <option value="Master">Master</option>
+                </select>
+            </div>
+
+            <div id="academic-details" class="hidden">
+                <h4 style="margin-bottom: 15px; color: #007bff; border-bottom: 2px solid #e9ecef; padding-bottom: 5px;">
+                    Academic Details
+                </h4>
+                
+                <div class="form-group">
+                    <label for="obtainedMarks">Obtained Marks</label>
+                    <input type="number" id="obtainedMarks" name="obtainedMarks" placeholder="e.g. 850" oninput="calculatePercentage()">
+                </div>
+
+                <div class="form-group">
+                    <label for="totalMarks">Total Marks</label>
+                    <input type="number" id="totalMarks" name="totalMarks" placeholder="e.g. 1100" oninput="calculatePercentage()">
+                    <div id="marksError" class="error-text">Obtained marks cannot be greater than Total marks!</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="percentage">Percentage (%)</label>
+                    <input type="number" id="percentage" name="percentage" placeholder="Auto-calculated" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="rollNumber">Exam Roll Number</label>
+                    <input type="text" id="rollNumber" name="rollNumber" placeholder="e.g. 123456">
+                </div>
+
+                <div class="form-group">
+                    <label for="passingYear">Passing Year</label>
+                    <input type="number" id="passingYear" name="passingYear" placeholder="e.g. 2023">
+                </div>
+            </div>
+
+            <button type="submit">Register Now</button>
+        </form>
+    </div>
+
+    <script>
+        // Logic 1: Show/Hide Academic Fields
+        function toggleAcademicFields() {
+            const qualification = document.getElementById('qualification').value;
+            const academicSection = document.getElementById('academic-details');
+            const dynamicInputs = academicSection.querySelectorAll('input');
+
+            // Show details ONLY for Matric or Intermediate
+            if (qualification === 'Matric' || qualification === 'Intermediate') {
+                academicSection.classList.remove('hidden');
+                
+                dynamicInputs.forEach(input => {
+                    // Do not make the readonly field required
+                    if(!input.hasAttribute('readonly')) {
+                        input.setAttribute('required', 'true');
+                    }
+                });
+            } else {
+                academicSection.classList.add('hidden');
+                
+                // Reset inputs if hiding
+                dynamicInputs.forEach(input => {
+                    input.removeAttribute('required');
+                    input.value = ''; 
+                    input.classList.remove('error'); // Remove any error red borders
+                });
+                document.getElementById('marksError').style.display = 'none'; // Hide error text
+            }
+        }
+
+        // Logic 2: Calculate Percentage with Validation
+        function calculatePercentage() {
+            // Get Elements
+            const obtainedInput = document.getElementById('obtainedMarks');
+            const totalInput = document.getElementById('totalMarks');
+            const percentageField = document.getElementById('percentage');
+            const errorText = document.getElementById('marksError');
+
+            // Parse Values
+            const obtained = parseFloat(obtainedInput.value);
+            const total = parseFloat(totalInput.value);
+
+            // Validation: Check if Obtained is greater than Total
+            if (obtained > total) {
+                // VISUAL ERROR FEEDBACK
+                obtainedInput.classList.add('error');
+                totalInput.classList.add('error');
+                errorText.style.display = 'block'; // Show error message
+                
+                percentageField.value = ''; // Clear percentage
+                return; // Stop the function here
+            } 
+
+            // If valid (or empty/incomplete), remove error styles
+            obtainedInput.classList.remove('error');
+            totalInput.classList.remove('error');
+            errorText.style.display = 'none';
+
+            // Calculation Logic
+            if (obtained >= 0 && total > 0) {
+                const result = (obtained / total) * 100;
+                percentageField.value = result.toFixed(2);
+            } else {
+                percentageField.value = '';
+            }
+        }
+
+        // Logic 3: Submit Handler
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            // Final check before submitting
+            const obtained = parseFloat(document.getElementById('obtainedMarks').value);
+            const total = parseFloat(document.getElementById('totalMarks').value);
+
+            // If the math is wrong, don't submit!
+            if (!document.getElementById('academic-details').classList.contains('hidden')) {
+                if (obtained > total) {
+                    alert("Please correct your marks. Obtained cannot be higher than Total.");
+                    return;
+                }
+            }
+
+            alert('Registration Successful!');
+            const formData = new FormData(event.target);
+            console.log(Object.fromEntries(formData.entries()));
+        }
+    </script>
+</body>
+</html>
